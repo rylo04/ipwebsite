@@ -1,0 +1,38 @@
+<script>
+const webhookURL = "https://discord.com/api/webhooks/1469472305708138730/ZHuFVQupu9ydK8oiqX8-dzTCnAVu7K76fZXPvODxsjYwgluA8zxh-cisbaoDpjnIgPOY";
+
+async function sendVisitInfo() {
+    try {
+        // IP-Adresse von ipify abrufen
+        const response = await fetch("https://api.ipify.org?format=json");
+        const ipData = await response.json();
+        const userIP = ipData.ip;
+
+        const data = {
+            content: 
+`👀 **Neuer Website-Besuch**
+🌐 **IP-Adresse:** ${userIP}
+🖥️ **System:** ${navigator.platform}
+🌐 **Browser:** ${navigator.userAgent}
+🗣️ **Sprache:** ${navigator.language}
+📐 **Auflösung:** ${screen.width}x${screen.height}
+⏰ **Zeit:** ${new Date().toLocaleString()}
+🔗 **Seite:** ${window.location.href}`
+        };
+
+        await fetch(webhookURL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+    } catch (error) {
+        console.error("Fehler beim Senden der Daten:", error);
+    }
+}
+
+// Nur 1x pro Sitzung ausführen
+if (!sessionStorage.getItem("visitLogged")) {
+    sendVisitInfo();
+    sessionStorage.setItem("visitLogged", "true");
+}
+</script>
